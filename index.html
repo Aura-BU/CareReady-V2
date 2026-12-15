@@ -20,13 +20,15 @@
 *{box-sizing:border-box} body{max-width:850px;background:#faf9f5;color:#30332b;margin:24px auto;font-size:16px} header{background:#41492d;color:#f6c9dd;padding:24px;border-radius:18px} h1{margin:0;font-size:2.5rem} header p{margin:4px 0} h2{color:#41492d;font-size:1.25rem} .profile,.panel,details{padding:18px;border:1px solid #d9ddce;border-radius:14px;background:white;margin:14px 0}.profile,.blush{background:#fceef4} button{background:#41492d;color:white;border:0;border-radius:8px;padding:10px 16px;margin:8px 0;cursor:pointer} button:disabled{opacity:.5} a{color:#41492d} summary{cursor:pointer;font-weight:700;color:#41492d} label{display:block;margin:10px 0} textarea{display:block;border:1px solid #747b42;border-radius:8px;padding:10px;background:white} progress{width:100%;accent-color:#747b42} .match{background:white;border:1px solid #d9ddce;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere} .muted{color:#62674f} input[type=file]{max-width:100%} select{max-width:100%;padding:8px} [hidden]{display:none!important} button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #747b42;outline-offset:3px}
 
 body{max-width:1050px;background:#faf7f2;color:#303a32}header,button{background:#465c46}header{color:#efd8da}h2,a,summary{color:#465c46}.profile,.blush{background:#efd8da}.journey{display:grid;grid-template-columns:1fr minmax(100px,190px) 1fr;align-items:center;gap:8px}.side{display:grid;gap:45px}.side button,.records-nav{background:#dce6d3;color:#303a32;min-height:64px;font-weight:650;width:100%;border:1px solid #899a7c}.side button:nth-child(2){background:#efd8da}.side:last-child button:first-child{background:#e9dcc8}.records-nav{background:#DCEAF2;border-color:#A2B9C8}.records-nav:hover{background:#CDDFEA}.body-map{width:100%;max-height:330px}.organ{cursor:pointer;outline:none}.organ:hover,.organ:focus-visible{filter:brightness(.75);outline:2px solid #465c46}.side button[aria-pressed=true],.records-nav[aria-pressed=true]{outline:3px solid #465c46}.body-explorer{position:relative;min-width:0}.organ-tooltip{position:absolute;left:50%;top:0;transform:translate(-50%,-25%);background:#465c46;color:white;padding:6px 10px;border-radius:8px;font-size:.85rem;white-space:nowrap;pointer-events:none;z-index:2;box-shadow:0 2px 6px #0002}.organ-tooltip[hidden]{display:none}#nav-message{padding:12px;background:white;border-radius:10px;margin-top:8px} @media(max-width:500px){body{padding:0 10px}.journey{gap:4px}.side button{font-size:.8rem;padding:8px 4px}.side{gap:22px}}
-  </style>
+  
+[hidden]{display:none!important}#patient-top{margin:16px 0;padding:20px;border-radius:16px}#identity{font-size:2rem;margin:4px 0}#dob{font-size:1.2rem;font-weight:650;margin:8px 0}.controls{display:flex;flex-wrap:wrap;gap:10px}.controls select{flex:1;min-width:150px}.date-heading{background:#e9dcc8;padding:10px;border-radius:8px}.result-card{background:white;padding:12px;margin:8px 0;border-radius:10px}.result-card summary{line-height:1.5}.critical{color:#b42332;font-weight:bold}.warning{color:#87551a;font-weight:bold}#clinical-view table{width:100%;border-collapse:collapse}#clinical-view td{padding:8px;border-bottom:1px solid #ddd}#clinical-view{scroll-margin-top:12px}
+</style>
 </head>
 <body>
   <main>
     <header><h1>CareReady.</h1><p>Your health, connected.</p></header><p class="muted">Educational prototype · Synthetic patient data only</p>
 
-    <section id="home-v2" aria-label="Health navigation">
+    <section id="patient-top" class="profile" hidden><p class="muted">Patient profile</p><h2 id="identity"></h2><p id="dob"></p><p id="demographics"></p></section><section id="home-v2" aria-label="Health navigation">
 <h2>My health journey</h2><p class="muted">Explore your records by category or body region. Sign in to view sandbox records.</p>
 <div class="journey"><div class="side"><button data-page="overview">Health overview</button><button data-page="results">Test results &amp; imaging</button></div>
 <div class="body-explorer"><div class="organ-tooltip" id="organ-tooltip" hidden aria-hidden="true"></div><svg viewBox="0 0 180 330" aria-label="Body system explorer" class="body-map">
@@ -49,8 +51,8 @@ body{max-width:1050px;background:#faf7f2;color:#303a32}header,button{background:
     </section>
 
     <section id="record" hidden>
-<div class="profile"><h2>Patient profile</h2><p id="identity"></p></div>
-<h2 id="review-heading">Review your records</h2><p id="progress-label">0 of 5 sections reviewed</p><progress id="progress" max="5" value="0"></progress><div id="cards"></div>
+
+<div id="clinical-view" hidden tabindex="-1"></div><div id="review-area" hidden><h2 id="review-heading">Review your records</h2><p id="progress-label">0 of 5 sections reviewed</p><progress id="progress" max="5" value="0"></progress><div id="cards"></div>
 <section class="panel blush"><h2>02. Import additional records</h2><p>Use fictional records only. Extract the document to check its patient name and date of birth. Confirm identity against the original document before comparing.</p><input id="file" type="file" accept=".pdf,.txt,image/png,image/jpeg"><button id="extract">Extract text</button><p id="import-status" role="status"></p><p id="identity-status" role="status" aria-live="polite"></p><label><input type="checkbox" id="same" disabled> I checked the original document and confirm it belongs to this patient.</label><label for="raw">Extracted text — check against the original and correct errors</label><textarea id="raw" placeholder="Use headings such as Medications, Allergies, Conditions, Results or Immunizations, with one item per line."></textarea><button id="analyze" disabled>Compare with electronic records</button><div id="matches"></div></section>
 <section class="panel"><h2>03. Personal summary</h2><p>Electronic records and selected imported items remain separately identified. Selected imported items and flagged discussion notes can also be shared in the IPS as separately labeled patient-reported information. Nothing is written to the EHR.</p><button id="make-summary">Create personal summary</button><textarea id="personal" readonly aria-label="Personal summary"></textarea><button id="copy-summary">Copy summary</button><p id="copy-status" role="status"></p></section>
       <section>
@@ -63,7 +65,7 @@ body{max-width:1050px;background:#faf7f2;color:#303a32}header,button{background:
         <p id="qr" aria-label="QR code for the SMART Health Link"></p>
       </section>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      </div><p><a href="./" id="sign-out">Sign out</a></p>
     </section>
 
     <p id="error" class="error" hidden></p>
@@ -72,13 +74,28 @@ body{max-width:1050px;background:#faf7f2;color:#303a32}header,button{background:
 (function(){
 const pages={overview:{title:'Health overview',groups:['problems','allergies','immunizations'],future:'Health trends, care team, referrals, timeline and journal'},results:{title:'Test results & imaging',groups:['results'],future:'Radiology, trends and critical-result flags'},visits:{title:'Visits & admissions',groups:[],future:'Encounters, care plans, education, referrals and appointments'},meds:{title:'Medications & pharmacy',groups:['medications'],future:'Pharmacy directory and refill tracking'},records:{title:'My health records',groups:[],future:''}};
 const message=document.getElementById('nav-message');
-function select(key){const page=pages[key];document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===key)));message.replaceChildren();const title=document.createElement('strong');title.textContent=page.title;message.append(title);const p=document.createElement('p');p.textContent=document.getElementById('record').hidden?'Sign in to access available patient records.':page.groups.length?'Available records are linked below.':key==='records'?'Review, import and share records below.':'No encounter retrieval in this release.';message.append(p);if(!document.getElementById('record').hidden){page.groups.forEach(id=>{const b=document.createElement('button');b.textContent=({problems:'Medical history',allergies:'Allergies',immunizations:'Immunizations',results:'Test results',medications:'Medications'})[id];b.addEventListener('click',()=>{const d=document.getElementById(id).closest('details');d.open=true;d.scrollIntoView({block:'start'});d.querySelector('summary').focus();});message.append(b,document.createTextNode(' '));});if(key==='records'){const b=document.createElement('button');b.textContent='Open record review';b.onclick=()=>document.getElementById('review-heading').scrollIntoView();message.append(b);}}if(page.future){const note=document.createElement('p');note.className='muted';note.textContent='Planned: '+page.future;message.append(note);}}
-function system(name){message.textContent=name+' — Body-region navigation is available; clinical record mapping is not yet implemented. Use the category navigation to view available records.';}
+function select(key){document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===key)));message.textContent='';if(!summary){message.textContent='Sign in to access patient records.';return;}openClinical(key);}
+function system(name){if(!summary){message.textContent='Sign in to access patient records.';return;}openClinical('results',name);}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('organ-tooltip').hidden=true;select(b.dataset.page);}));
-document.querySelectorAll('[data-system]').forEach(g=>{g.addEventListener('click',()=>system(g.dataset.system));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();system(g.dataset.system);}});const tip=document.getElementById('organ-tooltip');const show=()=>{tip.textContent=g.dataset.system;tip.hidden=false;};const hide=()=>{tip.hidden=true;};g.addEventListener('pointerenter',show);g.addEventListener('pointerleave',hide);g.addEventListener('focus',show);g.addEventListener('blur',hide);g.addEventListener('click',show);g.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});});select('overview');new MutationObserver(()=>select('overview')).observe(document.getElementById('record'),{attributes:true,attributeFilter:['hidden']});
+document.querySelectorAll('[data-system]').forEach(g=>{g.addEventListener('click',()=>system(g.dataset.system));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();system(g.dataset.system);}});const tip=document.getElementById('organ-tooltip');const show=()=>{tip.textContent=g.dataset.system;tip.hidden=false;};const hide=()=>{tip.hidden=true;};g.addEventListener('pointerenter',show);g.addEventListener('pointerleave',hide);g.addEventListener('focus',show);g.addEventListener('blur',hide);g.addEventListener('click',show);g.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});});
 })();
   </script>
   <script>
+
+function prettyDate(v){if(!v)return 'Not provided';const d=new Date(v.length===10?v+'T12:00:00':v);return isNaN(d)?v:d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}
+function dateOf(r){return r.effectiveDateTime||r.effectivePeriod?.start||r.effectiveInstant||r.issued||'';}
+function numberText(v){return typeof v==='number'?new Intl.NumberFormat('en-US',{maximumSignificantDigits:5}).format(v):String(v);}
+function valueText(r){if(r.valueQuantity?.value!=null)return numberText(r.valueQuantity.value)+' '+(r.valueQuantity.unit||r.valueQuantity.code||'');if(r.component?.length)return r.component.map(c=>codeText(c.code)+': '+valueText(c)).join(' / ');return codeText(r.valueCodeableConcept)||r.valueString||(r.valueBoolean!=null?String(r.valueBoolean):r.valueInteger!=null?String(r.valueInteger):codeText(r.dataAbsentReason)||'Value not provided');}
+function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.append(n);return n;}
+function category(r){if(r.resourceType==='DiagnosticReport')return (r.category||[]).some(c=>/RAD|imaging|radiology/i.test(codeText(c)))?'Radiology':'Diagnostic reports';const cats=(r.category||[]).flatMap(c=>(c.coding||[]).map(x=>x.code)).join(' ');if(cats.includes('vital-signs'))return 'Vital signs';if(cats.includes('laboratory'))return 'Laboratory tests';if(cats.includes('imaging'))return 'Imaging';return 'Other observations';}
+function encounter(r){const ref=r.encounter?.reference;return (summary.encounters||[]).find(e=>ref&&(ref==='Encounter/'+e.id||ref.endsWith('/Encounter/'+e.id)));}
+function physician(r){return (r.performer||[]).map(p=>p.display).filter(Boolean).join(', ')||'Not available';}
+function statusText(r){const codes=(r.interpretation||[]).flatMap(c=>(c.coding||[]).map(x=>x.code));return codes.some(c=>['HH','LL','AA'].includes(c))?'Critical':codes.some(c=>['H','L','A','HU','LU'].includes(c))?'Abnormal':codes.includes('N')?'Normal (reported)':'';}
+function trendKey(r){const c=(r.code?.coding||[]).find(c=>c.system&&c.code);const q=r.valueQuantity;return c&&q&&Number.isFinite(q.value)&&q.unit&&dateOf(r)&&!isNaN(Date.parse(dateOf(r)))?JSON.stringify([c.system,c.code,q.system||'',q.code||q.unit,q.unit,r.method||null,r.specimen?.reference||null]):null;}
+function openClinical(key,organ,scroll=true){const view=document.getElementById('clinical-view'),review=document.getElementById('review-area');view.replaceChildren();view.hidden=key==='records';review.hidden=key!=='records';if(key==='records'){if(scroll)review.scrollIntoView();return;}const titles={overview:'Health overview',results:'Test results & imaging',visits:'Visits & admissions',meds:'Medications & pharmacy'};node('h2',titles[key],view);if(key==='results')renderResults(view,organ);else if(key==='visits'){if(failed.has('Encounter'))node('p','Encounter retrieval incomplete or unavailable.',view);for(const e of summary.encounters||[]){node('h3',codeText(e.type?.[0])||e.class?.display||'Encounter',view);node('p',prettyDate(e.period?.start)+' · '+(e.status||'Status not provided'),view);}if(!summary.encounters.length)node('p','No encounters returned.',view);}else{for(const k of key==='overview'?['problems','allergies','immunizations']:['medications']){node('h3',groups[k],view);const ul=node('ul',null,view);for(const r of summary[k])node('li',k==='medications'?medicationName(r):codeText(k==='immunizations'?r.vaccineCode:r.code),ul);if(!summary[k].length)node('li','No records returned; availability uncertain.',ul);}}if(scroll){view.scrollIntoView({block:'start'});view.focus({preventScroll:true});}}
+function renderResults(view,organ){if(organ)node('p',organ+' selected. Verified organ-specific mapping is not yet available; showing all results.',view);if(failed.has('Observation')||failed.has('DiagnosticReport'))node('p','Some results may be unavailable or incomplete.',view,'warning');const all=[...summary.results,...summary.reports].filter(r=>!['entered-in-error','cancelled'].includes(r.status));const controls=node('div',null,view,'controls');const filter=node('select',null,controls);filter.setAttribute('aria-label','Result category');for(const c of ['All results',...new Set(all.map(category))])filter.add(new Option(c,c));const group=node('select',null,controls);group.setAttribute('aria-label','Group results by');for(const [v,t] of [['date','Group by date'],['category','Group by category'],['visit','Group by encounter'],['physician','Group by reported performer']])group.add(new Option(t,v));const chart=node('section',null,view,'panel');node('h3','Test trends',chart);const series=new Map();for(const r of summary.results){for(const item of [r,...(r.component||[]).map(c=>({...c,effectiveDateTime:dateOf(r),status:r.status,method:r.method,specimen:r.specimen}))]){const k=trendKey(item);if(k&&!['entered-in-error','cancelled'].includes(item.status)){if(!series.has(k))series.set(k,[]);series.get(k).push(item);}}}const choices=[...series].filter(([k,v])=>new Set(v.map(dateOf)).size>=2);const sel=node('select',null,chart);sel.setAttribute('aria-label','Select test trend');sel.add(new Option('Select a test',''));choices.forEach(([k,v],i)=>sel.add(new Option(codeText(v[0].code)+' ('+v[0].valueQuantity.unit+')',String(i))));const plot=node('div',null,chart);if(!choices.length)node('p','Not enough comparable dated measurements for a trend.',plot);sel.onchange=()=>{plot.replaceChildren();if(sel.value==='')return;drawTrend(plot,choices[Number(sel.value)][1]);};const list=node('div',null,view);function refresh(){list.replaceChildren();const rows=all.filter(r=>filter.value==='All results'||category(r)===filter.value).sort((a,b)=>dateOf(b).localeCompare(dateOf(a)));const buckets=new Map();for(const r of rows){const e=encounter(r);const k=group.value==='category'?category(r):group.value==='physician'?physician(r):group.value==='visit'?(e?prettyDate(e.period?.start)+' · '+(codeText(e.type?.[0])||'Encounter')+' ['+e.id+']':r.encounter?.reference||'Encounter not available'):prettyDate(dateOf(r).slice(0,10));if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(r);}for(const [k,rs] of buckets){node('h3',k,list,'date-heading');for(const r of rs){const d=node('details',null,list,'result-card');const st=statusText(r);node('summary',(codeText(r.code)||'Unnamed result')+' — '+(r.resourceType==='DiagnosticReport'?(r.conclusion||'View report'):valueText(r)),d);if(st)node('p',st,d,st==='Critical'?'critical':st==='Abnormal'?'warning':'');node('p',category(r)+' · '+prettyDate(dateOf(r)),d);node('p','Reported performer: '+physician(r),d);node('p','Reported date: '+prettyDate(r.issued),d);node('p','Status: '+(r.status||'Not provided'),d);for(const rr of r.referenceRange||[])node('p','Reference range: '+(rr.text||[rr.low&&valueText({valueQuantity:rr.low}),rr.high&&valueText({valueQuantity:rr.high})].filter(Boolean).join(' – ')||'Not provided'),d);if(r.result?.length)for(const ref of r.result){const obs=summary.results.find(o=>ref.reference==='Observation/'+o.id);node('p',obs?resultLine(obs):ref.display||'Referenced result not retrieved',d);}if(r.conclusion)node('p',r.conclusion,d);}}if(!rows.length)node('p','No matching results returned.',list);}filter.onchange=group.onchange=refresh;refresh();}
+function drawTrend(parent,rows){const a=[...rows].sort((a,b)=>Date.parse(dateOf(a))-Date.parse(dateOf(b)));const vals=a.map(r=>r.valueQuantity.value),times=a.map(r=>Date.parse(dateOf(r)));const lo=Math.min(...vals),hi=Math.max(...vals),span=hi-lo||1;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 230');svg.setAttribute('role','img');svg.setAttribute('aria-label','Trend graph; exact values in table below');svg.style.width='100%';const pts=a.map((r,i)=>[65+510*(times[i]-times[0])/(times.at(-1)-times[0]||1),185-145*(vals[i]-lo)/span]);function shape(tag,attrs,text){const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;svg.append(n);}shape('path',{d:'M65 20 V185 H575',stroke:'#899a7c',fill:'none'});shape('polyline',{points:pts.map(p=>p.join(',')).join(' '),stroke:'#465c46','stroke-width':3,fill:'none'});pts.forEach(([x,y])=>shape('circle',{cx:x,cy:y,r:4,fill:'#465c46'}));shape('text',{x:4,y:40,'font-size':12,fill:'#303a32'},numberText(hi));shape('text',{x:4,y:185,'font-size':12,fill:'#303a32'},numberText(lo));shape('text',{x:65,y:210,'font-size':12,fill:'#303a32'},dateOf(a[0]).slice(0,10));shape('text',{x:575,y:210,'text-anchor':'end','font-size':12,fill:'#303a32'},dateOf(a.at(-1)).slice(0,10));parent.append(svg);node('p','Change over displayed history: '+numberText(vals.at(-1)-vals[0])+' '+a[0].valueQuantity.unit+'. Change alone does not establish improvement or deterioration.',parent);const table=node('table',null,parent);for(const r of a){const tr=node('tr',null,table);node('td',prettyDate(dateOf(r)),tr);node('td',valueText(r),tr);}}
+
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var summary = null;
@@ -133,7 +150,7 @@ document.querySelectorAll('[data-system]').forEach(g=>{g.addEventListener('click
         search(client, "AllergyIntolerance", id),
         search(client, "MedicationRequest", id),
         search(client, "Immunization", id),
-        search(client, "Observation", id)
+        search(client, "Observation", id), search(client,"Encounter",id), search(client,"DiagnosticReport",id)
       ]).then(function (rows) {
         summary = {
           patient: rows[0],
@@ -141,35 +158,30 @@ document.querySelectorAll('[data-system]').forEach(g=>{g.addEventListener('click
           allergies: rows[2],
           medications: rows[3],
           immunizations: rows[4],
-          results: rows[5]
+          results: rows[5], encounters: rows[6], reports: rows[7]
         };
         return summary;
       });
     }
 
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
-        .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        })
-        .catch(function () { failed.add(type); return []; });
+    async function search(client,type,patientId){
+      const rows=[], seen=new Set();let url=type+'?patient='+encodeURIComponent(patientId)+'&_count=100';
+      try{for(let page=0;url&&page<30;page++){if(seen.has(url))throw Error('Repeated page');seen.add(url);const bundle=await client.request(url);for(const e of bundle.entry||[])if(e.resource?.resourceType===type&&!rows.some(r=>r.id&&r.id===e.resource.id))rows.push(e.resource);url=(bundle.link||[]).find(l=>l.relation==='next')?.url;if(url&&new URL(url,client.state.serverUrl+'/').origin!==new URL(client.state.serverUrl).origin)throw Error('Unexpected pagination host');}if(url)failed.add(type);}catch(e){failed.add(type);}return rows;
     }
-
     function showSummary(data) {
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
       var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(patient.birthDate) ? new Date(patient.birthDate+"T12:00:00").toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}) : (patient.birthDate || "birth date not recorded"),
-        formatAge(patient.birthDate)
-      ].join(" · ");
+      document.getElementById('patient-top').hidden=false;
+      document.getElementById('identity').textContent=formatName(patient);
+      document.getElementById('dob').textContent='Date of birth: '+prettyDate(patient.birthDate);
+      document.getElementById('demographics').textContent=formatAge(patient.birthDate)+' · Gender: '+(patient.gender||'Not recorded');
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       fillList("results", data.results, resultLine);
+      openClinical("overview",null,false);
     }
 
     function fillList(id, items, label) {
@@ -350,16 +362,7 @@ document.querySelectorAll('[data-system]').forEach(g=>{g.addEventListener('click
         || "Medication";
     }
 
-    function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
-      }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
-    }
-
+    function resultLine(r){return (codeText(r.code)||'Result')+': '+valueText(r);}
     function formatName(patient) {
       var names = Array.isArray(patient.name) ? patient.name : [];
       var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
@@ -475,3 +478,4 @@ el('make-summary').onclick=()=>{if(!summary)return;let lines=['CareReady persona
 el('copy-summary').onclick=async()=>{try{if(!el('personal').value)throw Error('Create the summary first.');await navigator.clipboard.writeText(el('personal').value);el('copy-status').textContent='Copied.';}catch(e){el('copy-status').textContent=e.message;}};
 </script></body>
 </html>
+8
