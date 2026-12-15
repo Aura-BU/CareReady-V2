@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareReady | Patient Health Passport</title>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
+    section { margin-top: 1.5rem; }
+    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
+    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+    button, textarea { font: inherit; }
+    textarea { width: 100%; min-height: 6rem; }
+    .error { color: #8a1f1f; }
+    .muted { color: #444; }
+    #qr { display: none; margin-top: 0.75rem; }
+
+*{box-sizing:border-box} body{max-width:850px;background:#faf9f5;color:#30332b;margin:24px auto;font-size:16px} header{background:#41492d;color:#f6c9dd;padding:24px;border-radius:18px} h1{margin:0;font-size:2.5rem} header p{margin:4px 0} h2{color:#41492d;font-size:1.25rem} .profile,.panel,details{padding:18px;border:1px solid #d9ddce;border-radius:14px;background:white;margin:14px 0}.profile,.blush{background:#fceef4} button{background:#41492d;color:white;border:0;border-radius:8px;padding:10px 16px;margin:8px 0;cursor:pointer} button:disabled{opacity:.5} a{color:#41492d} summary{cursor:pointer;font-weight:700;color:#41492d} label{display:block;margin:10px 0} textarea{display:block;border:1px solid #747b42;border-radius:8px;padding:10px;background:white} progress{width:100%;accent-color:#747b42} .match{background:white;border:1px solid #d9ddce;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere} .muted{color:#62674f} input[type=file]{max-width:100%} select{max-width:100%;padding:8px} [hidden]{display:none!important} button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #747b42;outline-offset:3px}
+
+body{max-width:1050px;background:#faf7f2;color:#303a32}header,button{background:#465c46}header{color:#efd8da}h2,a,summary{color:#465c46}.profile,.blush{background:#efd8da}.journey{display:grid;grid-template-columns:1fr minmax(100px,190px) 1fr;align-items:center;gap:8px}.side{display:grid;gap:45px}.side button,.records-nav{background:#dce6d3;color:#303a32;min-height:64px;font-weight:650;width:100%;border:1px solid #899a7c}.side button:nth-child(2){background:#efd8da}.side:last-child button:first-child{background:#e9dcc8}.records-nav{background:#DCEAF2;border-color:#A2B9C8}.records-nav:hover{background:#CDDFEA}.body-map{width:100%;max-height:330px}.organ{cursor:pointer;outline:none}.organ:hover,.organ:focus-visible{filter:brightness(.75);outline:2px solid #465c46}.side button[aria-pressed=true],.records-nav[aria-pressed=true]{outline:3px solid #465c46}.body-explorer{position:relative;min-width:0}.organ-tooltip{position:absolute;left:50%;top:0;transform:translate(-50%,-25%);background:#465c46;color:white;padding:6px 10px;border-radius:8px;font-size:.85rem;white-space:nowrap;pointer-events:none;z-index:2;box-shadow:0 2px 6px #0002}.organ-tooltip[hidden]{display:none}#nav-message{padding:12px;background:white;border-radius:10px;margin-top:8px} @media(max-width:500px){body{padding:0 10px}.journey{gap:4px}.side button{font-size:.8rem;padding:8px 4px}.side{gap:22px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>CareReady.</h1><p>Your health, connected.</p></header><p class="muted">Educational prototype · Synthetic patient data only</p>
+
+    <section id="home-v2" aria-label="Health navigation">
+<h2>My health journey</h2><p class="muted">Explore your records by category or body region. Sign in to view sandbox records.</p>
+<div class="journey"><div class="side"><button data-page="overview">Health overview</button><button data-page="results">Test results &amp; imaging</button></div>
+<div class="body-explorer"><div class="organ-tooltip" id="organ-tooltip" hidden aria-hidden="true"></div><svg viewBox="0 0 180 330" aria-label="Body system explorer" class="body-map">
+<g stroke="#899a7c" fill="none"><path d="M0 85 H40 M140 85 H180 M0 220 H55 M125 220 H180 M90 295 V330"/></g>
+<circle cx="90" cy="35" r="25" fill="#F5F0DF" stroke="#B6AD98" stroke-width="1.2"/><path d="M78 58 V73 Q55 74 48 90 L25 155 Q20 169 34 169 L62 110 V180 L55 290 Q55 305 70 300 L90 205 L110 300 Q125 305 125 290 L118 180 V110 L146 169 Q160 169 155 155 L132 90 Q125 74 102 73 V58Z" fill="#F5F0DF" stroke="#B6AD98" stroke-width="1.2"/>
+<g class="organ" tabindex="0" role="button" aria-label="Brain" data-system="Brain"><ellipse cx="90" cy="32" rx="17" ry="13" fill="#a3b18a"/></g>
+<g class="organ" tabindex="0" role="button" aria-label="Lungs" data-system="Lungs"><path d="M84 80 Q65 72 65 105 Q65 120 84 110Z M96 80 Q115 72 115 105 Q115 120 96 110Z" fill="#a3b18a"/></g>
+<g class="organ" tabindex="0" role="button" aria-label="Heart" data-system="Heart"><path d="M90 104 C76 90 66 111 90 130 C114 111 104 90 90 104Z" fill="#c78f99"/></g>
+<g class="organ" tabindex="0" role="button" aria-label="Digestive system" data-system="Digestive system"><path d="M68 137 Q88 125 111 137 L105 151 L68 150Z M95 155 Q117 145 112 170 Q100 183 88 169Z" fill="#b89b7b"/></g>
+<g class="organ" tabindex="0" role="button" aria-label="Kidneys" data-system="Kidneys"><ellipse cx="73" cy="175" rx="8" ry="13" fill="#899a7c"/><ellipse cx="107" cy="175" rx="8" ry="13" fill="#899a7c"/></g>
+<g class="organ" tabindex="0" role="button" aria-label="Bones and muscles" data-system="Bones and muscles"><path d="M70 215 L65 285 M110 215 L115 285" stroke="#C8BCA4" stroke-width="12" stroke-linecap="round"/></g></svg></div>
+<div class="side"><button data-page="visits">Visits &amp; admissions</button><button data-page="meds">Medications &amp; pharmacy</button></div></div>
+<button class="records-nav" data-page="records">My health records</button><div id="nav-message" role="status"></div></section>
+<section id="signed-out">
+      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
+      <ul>
+        <li><a href="./launch.html">Sign in</a></li>
+        <li><a href="./health.html">Health check</a></li>
+      </ul>
+    </section>
+
+    <section id="record" hidden>
+<div class="profile"><h2>Patient profile</h2><p id="identity"></p></div>
+<h2 id="review-heading">Review your records</h2><p id="progress-label">0 of 5 sections reviewed</p><progress id="progress" max="5" value="0"></progress><div id="cards"></div>
+<section class="panel blush"><h2>02. Import additional records</h2><p>Use fictional records only. Extract the document to check its patient name and date of birth. Confirm identity against the original document before comparing.</p><input id="file" type="file" accept=".pdf,.txt,image/png,image/jpeg"><button id="extract">Extract text</button><p id="import-status" role="status"></p><p id="identity-status" role="status" aria-live="polite"></p><label><input type="checkbox" id="same" disabled> I checked the original document and confirm it belongs to this patient.</label><label for="raw">Extracted text — check against the original and correct errors</label><textarea id="raw" placeholder="Use headings such as Medications, Allergies, Conditions, Results or Immunizations, with one item per line."></textarea><button id="analyze" disabled>Compare with electronic records</button><div id="matches"></div></section>
+<section class="panel"><h2>03. Personal summary</h2><p>Electronic records and selected imported items remain separately identified. Selected imported items and flagged discussion notes can also be shared in the IPS as separately labeled patient-reported information. Nothing is written to the EHR.</p><button id="make-summary">Create personal summary</button><textarea id="personal" readonly aria-label="Personal summary"></textarea><button id="copy-summary">Copy summary</button><p id="copy-status" role="status"></p></section>
+      <section>
+        <h2>04. Share consolidated health summary <small>· Viewer compatibility update</small></h2>
+        <p class="muted">Shares electronic records plus selected imported items and flagged notes, clearly labeled as not clinician verified. Uses a public demo server. Anyone with the link can access it. Never use real patient data.</p>
+        <button id="prepare" type="button">Verify information before sharing</button><div id="preview" class="match" role="status">Prepare the Bundle to see what will be shared.</div><button id="preview-download" hidden type="button">Download prepared FHIR Bundle (synthetic data)</button><label><input type="checkbox" id="share-consent" disabled> I have reviewed the information and agree to share the electronic records and selected patient-reported information.</label><p><button id="share" type="button" disabled>Create health link</button></p>
+        <p id="share-status" class="muted"></p>
+        <textarea id="share-link" hidden readonly></textarea>
+        <button id="bundle-download" type="button" hidden>Download shared FHIR Bundle (synthetic data)</button>
+        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
+      </section>
+
+      <p><a href="./" id="sign-out">Sign out</a></p>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+  </main>
+  <script>
+(function(){
+const pages={overview:{title:'Health overview',groups:['problems','allergies','immunizations'],future:'Health trends, care team, referrals, timeline and journal'},results:{title:'Test results & imaging',groups:['results'],future:'Radiology, trends and critical-result flags'},visits:{title:'Visits & admissions',groups:[],future:'Encounters, care plans, education, referrals and appointments'},meds:{title:'Medications & pharmacy',groups:['medications'],future:'Pharmacy directory and refill tracking'},records:{title:'My health records',groups:[],future:''}};
+const message=document.getElementById('nav-message');
+function select(key){const page=pages[key];document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===key)));message.replaceChildren();const title=document.createElement('strong');title.textContent=page.title;message.append(title);const p=document.createElement('p');p.textContent=document.getElementById('record').hidden?'Sign in to access available patient records.':page.groups.length?'Available records are linked below.':key==='records'?'Review, import and share records below.':'No encounter retrieval in this release.';message.append(p);if(!document.getElementById('record').hidden){page.groups.forEach(id=>{const b=document.createElement('button');b.textContent=({problems:'Medical history',allergies:'Allergies',immunizations:'Immunizations',results:'Test results',medications:'Medications'})[id];b.addEventListener('click',()=>{const d=document.getElementById(id).closest('details');d.open=true;d.scrollIntoView({block:'start'});d.querySelector('summary').focus();});message.append(b,document.createTextNode(' '));});if(key==='records'){const b=document.createElement('button');b.textContent='Open record review';b.onclick=()=>document.getElementById('review-heading').scrollIntoView();message.append(b);}}if(page.future){const note=document.createElement('p');note.className='muted';note.textContent='Planned: '+page.future;message.append(note);}}
+function system(name){message.textContent=name+' — Body-region navigation is available; clinical record mapping is not yet implemented. Use the category navigation to view available records.';}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('organ-tooltip').hidden=true;select(b.dataset.page);}));
+document.querySelectorAll('[data-system]').forEach(g=>{g.addEventListener('click',()=>system(g.dataset.system));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();system(g.dataset.system);}});const tip=document.getElementById('organ-tooltip');const show=()=>{tip.textContent=g.dataset.system;tip.hidden=false;};const hide=()=>{tip.hidden=true;};g.addEventListener('pointerenter',show);g.addEventListener('pointerleave',hide);g.addEventListener('focus',show);g.addEventListener('blur',hide);g.addEventListener('click',show);g.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});});select('overview');new MutationObserver(()=>select('overview')).observe(document.getElementById('record'),{attributes:true,attributeFilter:['hidden']});
+})();
+  </script>
+  <script>
+    var params = new URLSearchParams(location.search);
+    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+    var summary = null;
+
+    var groups = {allergies:"Allergies",medications:"Medications",problems:"Medical conditions",results:"Test results",immunizations:"Immunizations"};
+    var failed = new Set();
+    Object.keys(groups).forEach(function(id){
+      var d=document.createElement('details'); d.open=id==='allergies'||id==='medications';
+      d.innerHTML='<summary>'+groups[id]+'</summary><ul id="'+id+'"></ul><label><input type="checkbox" class="review"> Mark as reviewed</label><label><input type="checkbox" class="flag"> Flag for discussion</label><textarea class="note" aria-label="Discussion note" placeholder="Optional discussion note"></textarea>';
+      document.getElementById('cards').append(d); d.dataset.group=id;
+    });
+    document.getElementById('cards').addEventListener('change',function(event){
+      var target=event.target;
+      var card=target.closest('details');
+      if(card && target.checked){
+        if(target.classList.contains('review')) card.querySelector('.flag').checked=false;
+        if(target.classList.contains('flag')) card.querySelector('.review').checked=false;
+      }
+      var n=Array.from(document.querySelectorAll('#cards details')).filter(function(d){return d.querySelector('.review').checked || d.querySelector('.flag').checked;}).length;
+      document.getElementById('progress').value=n;
+      document.getElementById('progress-label').textContent=n+' of 5 sections reviewed';
+      document.getElementById('personal').value='';
+    });
+    FHIR.oauth2.ready()
+      .then(loadSummary)
+      .then(showSummary)
+      .catch(function (error) {
+        if (cameBackFromAuth) showError(error);
+      });
+
+    document.getElementById("sign-out").addEventListener("click", function (event) {
+      event.preventDefault();
+      sessionStorage.clear();
+      location.href = "./";
+    });
+
+    document.getElementById("share").addEventListener("click", function () {
+      if (!prepared || !document.getElementById("share-consent").checked) { document.getElementById("share-status").textContent = "Review the information and confirm sharing first."; return; }
+      var button = document.getElementById("share"); button.disabled = true;
+      createHealthLink(prepared).catch(function (error) {
+        document.getElementById("share-status").textContent = error.message || String(error);
+      }).finally(function(){button.disabled=!prepared||!el("share-consent").checked;});
+    });
+
+    // The sandbox does not implement Patient/$summary. These reads are the
+    // sections of an International Patient Summary, scoped to the signed-in patient.
+    function loadSummary(client) {
+      var id = client.patient.id;
+      return Promise.all([
+        client.patient.read(),
+        search(client, "Condition", id),
+        search(client, "AllergyIntolerance", id),
+        search(client, "MedicationRequest", id),
+        search(client, "Immunization", id),
+        search(client, "Observation", id)
+      ]).then(function (rows) {
+        summary = {
+          patient: rows[0],
+          problems: rows[1],
+          allergies: rows[2],
+          medications: rows[3],
+          immunizations: rows[4],
+          results: rows[5]
+        };
+        return summary;
+      });
+    }
+
+    function search(client, type, patientId) {
+      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
+        .then(function (bundle) {
+          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
+        })
+        .catch(function () { failed.add(type); return []; });
+    }
+
+    function showSummary(data) {
+      document.getElementById("signed-out").hidden = true;
+      document.getElementById("record").hidden = false;
+      var patient = data.patient;
+      document.getElementById("identity").textContent = [
+        formatName(patient),
+        patient.gender || "gender not recorded",
+        patient.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(patient.birthDate) ? new Date(patient.birthDate+"T12:00:00").toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"}) : (patient.birthDate || "birth date not recorded"),
+        formatAge(patient.birthDate)
+      ].join(" · ");
+      fillList("problems", data.problems, function (item) { return codeText(item.code); });
+      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
+      fillList("medications", data.medications, medicationName);
+      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
+      fillList("results", data.results, resultLine);
+    }
+
+    function fillList(id, items, label) {
+      var list = document.getElementById(id);
+      list.textContent = "";
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.textContent = failed.has(({problems:"Condition",allergies:"AllergyIntolerance",medications:"MedicationRequest",immunizations:"Immunization",results:"Observation"})[id]) ? "Could not retrieve records" : "No items returned — this does not confirm absence.";
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.textContent = label(item) || "Unnamed";
+        list.appendChild(li);
+      });
+    }
+
+    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
+    // then put that short manifest URL in the link. Spec:
+    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
+    async function createHealthLink(preparation) {
+      var status = document.getElementById("share-status");
+      status.textContent = "Encrypting the summary…";
+      var report = preparation.report;
+      var snapshot = preparation.snapshot;
+      var bundle = JSON.parse(snapshot);
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+      var key = base64url(keyBytes);
+      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+        .encrypt(keyBytes);
+
+      status.textContent = "Hosting the encrypted file…";
+      var created = await fetch("https://api.vaxx.link/api/shl", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}"
+      });
+      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
+      var shl = await created.json();
+      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
+        method: "POST",
+        headers: {
+          "content-type": "application/fhir+json",
+          authorization: "Bearer " + shl.managementToken
+        },
+        body: token
+      });
+      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
+
+      var payload = {
+        url: "https://api.vaxx.link/api/shl/" + shl.id,
+        key: key,
+        label: "International Patient Summary"
+      };
+      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
+
+      if (prepared !== preparation || !document.getElementById("share-consent").checked) { status.textContent="Information changed during sharing. Review and create a new link. Previously created links are not revoked."; return; }
+      var box = document.getElementById("share-link");
+      box.hidden = false;
+      box.value = viewer;
+      drawQr(viewer);
+      status.textContent = "Link created. Included " + report.length + " patient-reported item(s). Scan this code, or copy the link.";
+      document.getElementById("bundle-download").hidden=false;
+      document.getElementById("bundle-download").onclick=function(){var url=URL.createObjectURL(new Blob([snapshot],{type:"application/fhir+json"}));var a=document.createElement("a");a.href=url;a.download="CareReady-synthetic-IPS.json";a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);};
+    }
+
+    function drawQr(text) {
+      var holder = document.getElementById("qr");
+      holder.style.display = "block";
+      holder.textContent = "";
+      new QRCode(holder, {
+        text: text,
+        width: 240,
+        height: 240,
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+
+    function ipsBundle(data, report) {
+      var patient = data.patient;
+      var entries = [entry(patient)];
+      var problems = data.problems.map(entry);
+      var allergies = data.allergies.map(entry);
+      var medications = data.medications.map(entry);
+      var immunizations = data.immunizations.map(entry);
+      var results = data.results.map(entry);
+      entries = entries.concat(problems, allergies, medications, immunizations, results);
+
+      var composition = {
+        resourceType: "Composition",
+        status: "final",
+        type: loinc("60591-5", "Patient summary Document"),
+        subject: { reference: "urn:uuid:" + patient.id },
+        date: new Date().toISOString(),
+        title: "International Patient Summary",
+        author: [{ display: "CareReady — educational prototype" }],
+        section: [
+          section("Problems", "11450-4", problems),
+          section("Allergies and intolerances", "48765-2", allergies),
+          section("Medications", "10160-0", medications),
+          section("Immunizations", "11369-6", immunizations),
+          section("Results", "30954-2", results)
+        ]
+      };
+      if (report && report.length) {
+        var reportText = report.map(function(r){return r.category + ": " + r.text + " [" + r.source + "; not clinician verified]";}).join("\n");
+        var doc = {resourceType:"DocumentReference", id:crypto.randomUUID(), status:"current", type:{text:"Patient-reported additional information and discussion notes"}, subject:{reference:"urn:uuid:"+patient.id}, author:[{reference:"urn:uuid:"+patient.id}], description:"Patient-reported information; not clinician verified. Original records are unchanged.", content:[{attachment:{contentType:"text/plain",data:bytesBase64(new TextEncoder().encode(reportText)),title:"Patient-reported information"}}]};
+        var docEntry = entry(doc); entries.push(docEntry);
+        var narrative = function(rows){return {status:"additional",div:'<div xmlns="http://www.w3.org/1999/xhtml"><p>Electronic records and patient-reported information are labeled separately. Patient-reported information is not clinician verified.</p><ul>'+rows.map(function(r){return '<li>'+escapeXml(r.category+": "+r.text+" ["+r.source+"]")+'</li>';}).join('')+'</ul></div>'};};
+        composition.section.push({title:"Patient-reported information and discussion notes",code:{coding:[{system:"https://aura-bu.github.io/CareReady/CodeSystem/section",code:"patient-reported-information",display:"Patient-reported information"}],text:"Patient-reported information"},text:narrative(report),entry:[{reference:docEntry.fullUrl}]});
+        var groupOrder=["problems","allergies","medications","immunizations","results"];
+        groupOrder.forEach(function(g,i){
+          var rows=report.filter(function(r){return r.group===g;}); if(!rows.length)return;
+          var sec=composition.section[i];
+          var original=[problems,allergies,medications,immunizations,results][i];
+          var originalRows=original.map(function(e){var r=e.resource;return {category:"Electronic record",text:g==="medications"?medicationName(r):g==="results"?resultLine(r):codeText(g==="immunizations"?r.vaccineCode:r.code),source:"retrieved FHIR record"};});
+          sec.text=narrative(originalRows.concat(rows));
+          rows.forEach(function(r){
+            // Only explicitly included transcriptions become typed resources. Discussion notes remain narrative.
+            if(r.choice!=="include")return;
+            var subject={reference:"urn:uuid:"+patient.id};
+            var label="Patient-reported (not clinician verified): "+r.text;
+            var note=[{text:"Patient-confirmed transcription from uploaded document; not clinician verified. Do not use as a treatment order."}];
+            var resource;
+            if(g==="allergies")resource={resourceType:"AllergyIntolerance",patient:subject,asserter:subject,verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",code:"unconfirmed"}]},code:{text:label},note:note};
+            if(g==="problems")resource={resourceType:"Condition",subject:subject,asserter:subject,verificationStatus:{coding:[{system:"http://terminology.hl7.org/CodeSystem/condition-ver-status",code:"unconfirmed"}]},code:{text:label},note:note};
+            if(g==="medications")resource={resourceType:"MedicationStatement",subject:subject,informationSource:subject,status:"unknown",medicationCodeableConcept:{text:label},note:note};
+            if(!resource)return;
+            var e=entry(resource);entries.push(e);if(!sec.entry)sec.entry=[];sec.entry.push({reference:e.fullUrl});delete sec.emptyReason;
+          });
+        });
+      }
+      entries.unshift(entry(composition));
+
+      return {
+        resourceType: "Bundle",
+        type: "document",
+        timestamp: new Date().toISOString(),
+        entry: entries
+      };
+    }
+
+    function escapeXml(value){return String(value).replace(/[&<>"']/g,function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[c];});}
+    function bytesBase64(bytes){var binary="";bytes.forEach(function(b){binary+=String.fromCharCode(b);});return btoa(binary);}
+    function entry(resource) {
+      if (!resource.id) resource.id = crypto.randomUUID();
+      return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
+    }
+
+    function section(title, code, entries) {
+      var section = { title: title, code: loinc(code, title) };
+      if (entries.length) {
+        section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
+      } else {
+        section.emptyReason = { text: "No information available" };
+      }
+      return section;
+    }
+
+    function loinc(code, display) {
+      return { coding: [{ system: "http://loinc.org", code: code, display: display }] };
+    }
+
+    function codeText(codeable) {
+      if (!codeable) return "";
+      if (codeable.text) return codeable.text;
+      var coding = (codeable.coding || [])[0];
+      return (coding && (coding.display || coding.code)) || "";
+    }
+
+    function medicationName(resource) {
+      return codeText(resource.medicationCodeableConcept)
+        || (resource.medicationReference && resource.medicationReference.display)
+        || "Medication";
+    }
+
+    function resultLine(resource) {
+      var name = codeText(resource.code) || "Result";
+      var quantity = resource.valueQuantity;
+      if (quantity && quantity.value != null) {
+        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+      }
+      if (resource.valueString) return name + ": " + resource.valueString;
+      return name;
+    }
+
+    function formatName(patient) {
+      var names = Array.isArray(patient.name) ? patient.name : [];
+      var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
+      if (!name) return "Name not recorded";
+      if (name.text) return name.text;
+      var given = Array.isArray(name.given) ? name.given.join(" ") : "";
+      return (given + " " + (name.family || "")).trim() || "Name not recorded";
+    }
+
+    function formatAge(birthDate) {
+      if (!birthDate) return "age not recorded";
+      var parts = birthDate.split("-");
+      var year = Number(parts[0]);
+      var month = Number(parts[1] || 1) - 1;
+      var day = Number(parts[2] || 1);
+      var today = new Date();
+      var age = today.getFullYear() - year;
+      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
+      return age + " years";
+    }
+
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+
+    function showError(error) {
+      var node = document.getElementById("error");
+      node.hidden = false;
+      node.textContent = (error && error.message) || String(error);
+    }
+  </script>
+<script>
+const el=id=>document.getElementById(id);
+let imported=[];
+let prepared=null;
+let sourceText=null, extracting=false;
+function identityName(v){return v.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
+function identityDate(v){
+ v=v.trim(); let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), y,mo,d;
+ if(m){[,y,mo,d]=m;}else if((m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))){[,mo,d,y]=m;}else if((m=v.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/))){const months=['january','february','march','april','may','june','july','august','september','october','november','december'];mo=months.findIndex(x=>x===m[1].toLowerCase()||x.slice(0,3)===m[1].toLowerCase())+1;d=m[2];y=m[3];}else return null;
+ y=+y;mo=+mo;d=+d;const date=new Date(Date.UTC(y,mo-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===mo-1&&date.getUTCDate()===d?date.toISOString().slice(0,10):null;
+}
+function checkIdentity(text,patient){
+ const names=[],dates=[];for(const line of text.split(/\r?\n/)){let m=line.match(/^\s*(?:patient(?: name)?|name)\s*:\s*(.+?)\s*$/i);if(m)names.push(m[1]);m=line.match(/^\s*(?:date of birth|dob|birth date)\s*:\s*(.+?)\s*$/i);if(m)dates.push(m[1]);}
+ const expectedName=identityName(formatName(patient)), expectedDate=identityDate(patient.birthDate||'');
+ const mismatch=names.some(n=>expectedName&&identityName(n)!==expectedName)||dates.some(d=>identityDate(d)&&expectedDate&&identityDate(d)!==expectedDate);
+ return {state:mismatch?'mismatch':names.length&&dates.length&&expectedName&&expectedDate&&dates.every(d=>identityDate(d)===expectedDate)?'match':'unknown',names,dates};
+}
+function identityState(){if(!summary||extracting||sourceText===null)return 'pending';const original=checkIdentity(sourceText,summary.patient), edited=checkIdentity(el('raw').value,summary.patient);return original.state==='mismatch'||edited.state==='mismatch'?'mismatch':original.state==='match'&&edited.state==='match'?'match':'unknown';}
+function updateIdentity(){const state=identityState(), node=el('identity-status');el('same').disabled=state==='pending'||state==='mismatch';if(el('same').disabled)el('same').checked=false;el('analyze').disabled=el('same').disabled||!el('same').checked;node.style.color=state==='mismatch'?'#a32121':state==='match'?'#405b30':'#795516';node.textContent=state==='pending'?'Extract a document before confirming identity.':state==='mismatch'?'Patient identity mismatch — selected patient: '+formatName(summary.patient)+' / '+summary.patient.birthDate+'. Document: '+checkIdentity(sourceText,summary.patient).names.join('; ')+' / '+checkIdentity(sourceText,summary.patient).dates.join('; ')+'. Comparison blocked. Upload the correct document.':state==='match'?'Patient name and date of birth match the selected record. Check the original document and confirm.':'Unable to verify both identifiers automatically. Check the original document carefully before confirming.';}
+function importAllowed(){const state=identityState();return el('same').checked&&(state==='match'||state==='unknown');}
+
+const norm=t=>t.toLowerCase().replace(/[^a-z0-9.]+/g,' ').trim();
+const labels={allergies:'Allergies',medications:'Medications',problems:'Medical conditions',results:'Test results',immunizations:'Immunizations'};
+function collectPatientReport(){
+ const rows=[];
+ if(importAllowed()) for(const i of imported){if(i.choice==='include'||i.choice==='discuss') rows.push({group:i.group,category:labels[i.group],text:i.text,choice:i.choice,source:i.choice==='include'?'patient-confirmed transcription from uploaded document':'uploaded document; flagged for discussion; '+i.status});}
+ document.querySelectorAll('#cards details').forEach(d=>{if(d.querySelector('.flag').checked)rows.push({group:d.dataset.group,category:labels[d.dataset.group],text:d.querySelector('.note').value.trim()||'Discuss with provider',source:'patient discussion note'});});
+ return rows;
+}
+function invalidateShare(){prepared=null;el('preview').textContent='Information changed. Verify again before sharing.';el('preview-download').hidden=true;el('share-consent').disabled=true;el('share').disabled=true;el('share-consent').checked=false;el('bundle-download').hidden=true;el('share-link').hidden=true;el('share-link').value='';el('qr').textContent='';el('share-status').textContent='';}
+function downloadPrepared(snapshot){const url=URL.createObjectURL(new Blob([snapshot],{type:'application/fhir+json'}));const a=document.createElement('a');a.href=url;a.download='CareReady-prepared-IPS.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+el('prepare').onclick=()=>{invalidateShare();if(!summary)return;try{
+ const report=collectPatientReport();const selected=imported.filter(i=>i.choice==='include'||i.choice==='discuss');
+ if(selected.length&&!importAllowed())throw Error('Selected imports cannot be shared until patient identity is confirmed.');
+ const flags=document.querySelectorAll('#cards .flag:checked').length;
+ if(report.length!==selected.length+flags)throw Error('Selected items do not match the collected report. Sharing blocked.');
+ const bundle=ipsBundle(JSON.parse(JSON.stringify(summary)),report);const snapshot=JSON.stringify(bundle,null,2);
+ const electronic=1+Object.keys(labels).reduce((n,g)=>n+summary[g].length,0);
+ const section=bundle.entry[0].resource.section.find(s=>s.title==='Patient-reported information and discussion notes');
+ if(report.length&&(!section||!bundle.entry.some(e=>e.resource.resourceType==='DocumentReference')))throw Error('Patient-reported section missing. Sharing blocked.');
+ const preview=el('preview');preview.replaceChildren();const heading=document.createElement('strong');heading.textContent='Prepared Bundle — review before consenting';preview.append(heading);
+ const counts=document.createElement('p');counts.textContent='Electronic resources: '+electronic+' | Selected imported items: '+selected.length+' | Flagged electronic sections: '+flags+' | Total Bundle resources: '+bundle.entry.length;preview.append(counts);
+ const list=document.createElement('ul');for(const r of report){const li=document.createElement('li');li.textContent=r.category+': '+r.text+' — '+r.source+' (not clinician verified)';list.append(li);}if(report.length)preview.append(list);else{const p=document.createElement('p');p.textContent='No patient-reported information selected. This Bundle contains electronic records only. To add information, select Include as patient-confirmed or Flag for discussion in section 02, then verify again.';preview.append(p);}
+ prepared={report,snapshot};el('preview-download').hidden=false;el('share-consent').disabled=false;
+ }catch(e){el('preview').textContent=e.message;}};
+el('preview-download').onclick=()=>{if(prepared)downloadPrepared(prepared.snapshot);};
+el('share-consent').onchange=()=>{el('share').disabled=!prepared||!el('share-consent').checked;};
+el('cards').addEventListener('input',invalidateShare);
+el('cards').addEventListener('change',invalidateShare);
+el('matches').addEventListener('change',invalidateShare);
+function resetImport(){invalidateShare();imported=[];el('matches').replaceChildren();el('personal').value='';}
+el('file').onchange=()=>{sourceText=null;resetImport();el('raw').value='';el('same').checked=false;updateIdentity();};
+el('same').onchange=()=>{if(!el('same').checked)resetImport();updateIdentity();};
+el('raw').oninput=()=>{resetImport();el('same').checked=false;updateIdentity();};
+el('extract').onclick=async()=>{
+ const f=el('file').files[0]; if(!f){el('import-status').textContent='Choose a file first.';return;}
+ if(f.size>10*1024*1024){el('import-status').textContent='Choose a file under 10 MB.';return;}
+ extracting=true;sourceText=null;el('same').checked=false;el('extract').disabled=true;el('file').disabled=true;updateIdentity();resetImport();el('raw').value='';el('import-status').textContent='Extracting text locally…';
+ try{let text='';if(/\.txt$/i.test(f.name))text=await f.text();else if(/\.pdf$/i.test(f.name)){
+ const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.mjs';const pdf=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;
+ if(pdf.numPages>10)throw Error('Use a PDF of 10 pages or fewer.');for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();text+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n';}if(!text.trim())throw Error('Scanned PDF: upload a page as JPG or PNG instead.');
+ }else if(/^image\/(png|jpeg)$/.test(f.type)){const {createWorker}=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/+esm');const w=await createWorker('eng');try{text=(await w.recognize(f)).data.text;}finally{await w.terminate();}}else throw Error('Unsupported file type');sourceText=text;el('raw').value=text;el('import-status').textContent='Check extracted text and organize it under the category headings before comparing.';
+ }catch(e){el('import-status').textContent=e.message+' Upload a readable document to continue.';}finally{el('extract').disabled=false;el('file').disabled=false;extracting=false;updateIdentity();}
+};
+function existing(group){return (summary[group]||[]).map(r=>group==='medications'?medicationName(r):group==='results'?resultLine(r):codeText(group==='immunizations'?r.vaccineCode:r.code));}
+el('analyze').onclick=()=>{
+ resetImport();if(!summary||!importAllowed()){el('import-status').textContent='Confirm patient identity before comparing.';return;}
+ let group=null;const heads={allergies:'allergies',medications:'medications',conditions:'problems','medical conditions':'problems',problems:'problems',results:'results','test results':'results',immunizations:'immunizations'};
+ for(let line of el('raw').value.split(/\n/)){line=line.trim().replace(/^[-•]\s*/,'');if(!line)continue;let h=norm(line.replace(/:$/,''));if(heads[h]){group=heads[h];continue;}if(!group)continue;
+ const n=norm(line), old=existing(group);const exact=old.find(x=>norm(x)===n)||imported.find(x=>x.group===group&&norm(x.text)===n)?.text;
+ const near=old.find(x=>{const a=norm(x).split(' ')[0];return a.length>=4&&n.split(' ').includes(a);});
+ const status=exact?'Possible duplicate':near?'Possible discrepancy / related item':'Not matched in retrieved records';
+ imported.push({group,text:line,status,match:exact||near||'',choice:exact?'exclude':'pending'});
+ }
+ for(const item of imported){const d=document.createElement('div');d.className='match';const p=document.createElement('p');p.textContent=labels[item.group]+': '+item.text+' — '+item.status+(item.match?' | Match: '+item.match:'');d.append(p);const sel=document.createElement('select');sel.setAttribute('aria-label','Review '+item.text);for(const [v,t] of [['pending','Needs review'],['include','Include as patient-confirmed'],['discuss','Flag for discussion'],['exclude','Exclude']]){const o=new Option(t,v);sel.add(o);}sel.value=item.choice;sel.onchange=()=>{item.choice=sel.value;invalidateShare();el('personal').value='';};d.append(sel);el('matches').append(d);}
+ el('import-status').textContent=imported.length?imported.length+' candidate items. Matching is approximate; check each against the source.':'No items found. Add category headings and one item per line.';
+};
+el('make-summary').onclick=()=>{if(!summary)return;let lines=['CareReady personal summary — synthetic data',formatName(summary.patient),'Electronic records (retrieved subset):'];for(const g of Object.keys(labels)){lines.push(labels[g]+': '+(existing(g).join('; ')||'No items returned / availability uncertain'));}lines.push('Patient-confirmed imported information (not clinician verified):');for(const i of imported.filter(x=>x.choice==='include'))lines.push(labels[i.group]+': '+i.text+' [uploaded document]');lines.push('Discussion checklist:');for(const i of imported.filter(x=>x.choice==='discuss'))lines.push(labels[i.group]+': '+i.text+' [uploaded document; '+i.status+']');document.querySelectorAll('#cards details').forEach(d=>{if(d.querySelector('.flag').checked)lines.push(labels[d.dataset.group]+': '+(d.querySelector('.note').value||'Discuss with provider'));});lines.push('Pending imported items: '+imported.filter(x=>x.choice==='pending').length+' (not included).');el('personal').value=lines.join('\n');};
+el('copy-summary').onclick=async()=>{try{if(!el('personal').value)throw Error('Create the summary first.');await navigator.clipboard.writeText(el('personal').value);el('copy-status').textContent='Copied.';}catch(e){el('copy-status').textContent=e.message;}};
+</script></body>
+</html>
