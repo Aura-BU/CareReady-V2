@@ -592,4 +592,8 @@ function refreshRecordSearch(){const input=el('record-query'),out=el('record-sug
 function initRecordSearch(){el('record-search').hidden=false;const input=el('record-query');input.value='';input.oninput=refreshRecordSearch;input.onkeydown=e=>{if(e.key==='Escape'){el('record-suggestions').replaceChildren();input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');searchIndex=-1;return;}if(!el('record-suggestions').children.length)return;if(e.key==='Enter'){e.preventDefault();selectRecord(Math.max(0,searchIndex));}else if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();searchIndex=(searchIndex+(e.key==='ArrowDown'?1:-1)+searchMatches.length)%searchMatches.length;[...el('record-suggestions').children].forEach((b,i)=>{b.setAttribute('aria-selected',String(i===searchIndex));b.style.background=i===searchIndex?'#dce6d3':'white';});input.setAttribute('aria-activedescendant','record-option-'+searchIndex);}};refreshRecordSearch();}
 </script></body>
 </html>
-8
+
+
+
+
+
