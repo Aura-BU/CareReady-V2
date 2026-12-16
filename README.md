@@ -28,7 +28,10 @@ The application was designed around six main concepts:
 - **Live application:** https://aura-bu.github.io/CareReady-V2/
 - **GitHub repository:** https://github.com/Aura-BU/CareReady-V2
 - **Video demonstration:** Pending upload
-
+- **Deployment branch:** `main`
+- **Hosting platform:** GitHub Pages
+- **Deployment directory:** `/ (root)`
+  
 ## 3. Application features
 
 ### My health at a glance
@@ -123,6 +126,8 @@ The personalized CareReady report and the IPS are two separate features. The per
 
 Formal IPS conformance has not been validated.
 
+The SMART Health Link feature uses an external sharing service and viewer to demonstrate electronic health information exchange. Patients must review the selected information and confirm their consent before generating a sharing link. This feature is intended for demonstration using synthetic patient information only.
+
 ## 5. How to launch CareReady
 
 1. Open the CareReady live application.
@@ -151,6 +156,29 @@ The main components of the launch configuration include:
 - **Client ID:** Identifies the application requesting access. It is different from a client secret or access token.
 - **Scope:** Defines the patient context and the types of information that the application is requesting permission to access.
 - **Redirect URI:** Defines where the user is redirected after completing authorization. This must be compatible with the authorization server's configuration.
+
+### CareReady launch settings
+
+| Configuration | Value |
+|---|---|
+| Launch type | Patient standalone |
+| FHIR version | R4 |
+| Authorization | SMART on FHIR / OAuth 2.0 |
+| Client ID | `my_web_app` |
+| Client type | Public client |
+| Issuer | Dynamically generated SMART Health IT R4 sandbox URL |
+| Redirect URI | `index.html` |
+| SMART client library | FHIR Client JavaScript 3.0.1 |
+
+The issuer URL is generated using the SMART Health IT sandbox simulation settings to initiate a standalone patient launch.
+
+The application requests the following authorization scopes:
+
+`launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read`
+
+These scopes request patient context, identity information and read access to selected clinical resources. The actual permissions granted depend on the authorization server.
+
+Although CareReady also attempts to retrieve Encounter, DiagnosticReport and Procedure resources, these resources are not explicitly included in the current launch authorization scopes. Access to these resources depends on the permissions granted by the sandbox. This is a limitation of the current implementation that would need to be addressed when integrating CareReady with other FHIR servers.
 
 ### Authorization process
 
@@ -299,7 +327,13 @@ Developing CareReady helped me better understand the challenges of working with 
 - International Patient Summary — https://hl7.org/fhir/uv/ips/
 - SMART Health Links — https://docs.smarthealthit.org/smart-health-links/
 - ChatGPT by OpenAI — https://chatgpt.com/
-
+- QRCode.js — https://github.com/davidshimjs/qrcodejs
+- PDF.js — https://mozilla.github.io/pdf.js/
+- Tesseract.js — https://tesseract.projectnaptha.com/
+- JOSE — https://github.com/panva/jose
+- MedlinePlus — https://medlineplus.gov/
+- jsDelivr — https://www.jsdelivr.com/
+  
 CareReady was developed as an educational project for the HL7 Break the Code Fall 2026 program.
 
 *Your health, connected.*
