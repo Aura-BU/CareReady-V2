@@ -68,6 +68,67 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{font:inherit;font-s
 #review-area #import-panel>summary small,#review-area #personal-panel>summary small{color:#50584B!important}
 @media(max-width:520px){#clinical-view .result-row:not(.dated-row){grid-template-columns:minmax(0,1fr) minmax(0,45%)!important;gap:8px!important}#clinical-view .result-row>.result-value{font-size:.9rem!important}}
 </style>
+<style>
+/* Stage 3.6: dashboard alignment and record workspace hierarchy */
+#health-glance>h3{text-align:left!important}
+#health-glance .glance-grid button{align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px!important}
+#health-glance .glance-grid button>*{text-align:center!important;max-width:100%;overflow-wrap:normal}
+#health-glance .glance-grid button small{margin-top:4px!important}
+#review-area .cr-record-management{background:#F0EEE5!important}
+#review-area .cr-ips-sharing{background:#EDF2EF!important}
+#review-area #import-panel{background:#F7F3F7!important;border:1px solid #C5BBC8!important;padding:16px!important}
+#review-area #personal-panel{background:#F2F4EB!important;border:1px solid #B3BEA8!important;padding:16px!important}
+#review-area #report-options{background:#FAF8F2!important;border:1px solid #B3BEA8!important;border-radius:9px;padding:14px!important}
+#review-area #report-options h3,#review-area .report-preview-title{background:#ECE6EC!important;color:#405744!important;padding:10px 12px!important;border-radius:7px;font-weight:700}
+#review-area #readable-record,#review-area #preview{background:#FAF8F2!important;color:#405744!important;border:1px solid #B3BEA8!important;border-radius:9px;padding:16px!important}
+#review-area #raw{background:#FAF8F2!important;border:1px solid #A3AD9C!important;color:#405744!important}
+#review-area button:not(:disabled){font-weight:600!important;border:1px solid #91A38A!important;color:#304630!important;background:#DCE5D3!important;min-height:38px; padding:9px 14px!important}
+#review-area :is(#make-summary,#analyze,#extract,#save-readable):not(:disabled),#review-area #matches>button:not(:disabled){background:#B9CEAE!important;color:#304630!important;border-color:#839B78!important}
+#review-area :is(#prepare,#share,#print-readable):not(:disabled){background:#AECBCB!important;color:#304E4E!important;border-color:#82A6A5!important}
+#review-area :is(#copy-summary,#copy-link,#report-none):not(:disabled){background:#E6DCC8!important;color:#59482F!important;border-color:#B7A589!important}
+#review-area #view-link{display:inline-block;background:#CFE0DF!important;color:#304E4E!important;border:1px solid #82A6A5;border-radius:7px;padding:9px 14px;font-weight:600}
+#review-area button:not(:disabled):hover{filter:brightness(.95)}
+#review-area button:disabled{background:#E8E9E1!important;color:#777D70!important;border:1px dashed #AAB2A3!important;opacity:1!important;cursor:not-allowed}
+#review-area button:focus-visible,#review-area select:focus-visible{outline:2px solid #52684F!important;outline-offset:3px}
+#review-area #matches .match,#review-area #report-reconcile .patient-note{background:#FAF8F2!important;border:1px solid #C5C9BA!important;border-radius:8px;padding:12px!important;margin:10px 0!important}
+#review-area #matches .match[data-review-status="duplicate"],#review-area #report-reconcile .patient-note{background:#F3EBDD!important;border-left:4px solid #B7A589!important}
+#review-area #matches .match[data-review-status="discrepancy"]{background:#ECE6EC!important;border-left:4px solid #A99AB0!important}
+#review-area #matches .match[data-review-status="unmatched"]{border-left:4px solid #91A38A!important}
+#review-area .cr-review-label{display:block;font-weight:700;color:#405744;margin-bottom:6px}
+#review-area #report-reconcile h3{background:#E6DCC8!important;padding:10px;border-radius:7px;color:#59482F!important}
+#review-area #report-reconcile button{margin:4px 6px 4px 0}
+#review-area #matches select{max-width:100%;background:#FAF8F2!important;color:#405744!important}
+</style><style>
+/* Stage 3.7 — balanced existing palette, clinical content first */
+#health-glance>h3{text-align:left!important}
+#health-glance .glance-grid button:nth-child(1){background:#DCE5D3!important}
+#health-glance .glance-grid button:nth-child(2){background:#EED7DB!important}
+#health-glance .glance-grid button:nth-child(3){background:#E6DCC8!important}
+#health-glance .glance-grid button:nth-child(4){background:#CFE0DF!important}
+#health-glance .glance-grid button,#health-glance .glance-grid button *{color:#405744!important;text-align:center!important}
+#health-glance .glance-grid button{border:1px solid #a3ad9c!important;align-items:center!important;justify-content:center!important}
+#review-area>section.cr-record-management,#review-area>section.cr-ips-sharing{background:#F7F5EF!important;padding:18px!important}
+#review-area>section.cr-record-management{border:1px solid #a3b18a!important;border-top:4px solid #a3b18a!important}
+#review-area>section.cr-ips-sharing{border:1px solid #a4bdbb!important;border-top:4px solid #a4bdbb!important}
+#review-area>section.cr-record-management>h2,#review-area>section.cr-ips-sharing>h2{background:transparent!important;padding:0 0 10px!important;color:#405744!important;border-bottom:1px solid #c9d1c1}
+#review-area #import-panel,#review-area #personal-panel{background:transparent!important;border:1px solid #c9d1c1!important;padding:10px!important}
+#review-area #import-panel>summary,#review-area #personal-panel>summary{background:transparent!important;border:0!important;border-left:6px solid #ECE6EC!important;padding:10px 12px!important;border-radius:5px!important}
+#review-area #personal-panel>summary{border-left-color:#a3b18a!important}
+#review-area #import-panel>summary:hover{background:#ECE6EC!important}
+#review-area #personal-panel>summary:hover{background:#DCE5D3!important}
+#review-area #report-options{background:transparent!important;border:0!important;padding:8px 0!important}
+#review-area #report-options h3,#review-area .report-preview-title{background:transparent!important;border-left:4px solid #ECE6EC;padding:6px 10px!important;border-radius:0!important}
+#review-area #readable-record,#review-area #preview{background:#FAF8F2!important;border:1px solid #a3ad9c!important;color:#405744!important}
+#review-area :is(#make-summary,#analyze,#extract,#save-readable):not(:disabled){background:#B9CEAE!important;color:#304630!important;border-color:#839B78!important}
+#review-area :is(#prepare,#share,#print-readable):not(:disabled){background:#AECBCB!important;color:#304E4E!important;border-color:#82A6A5!important}
+#review-area :is(#copy-summary,#copy-link):not(:disabled){background:#E6DCC8!important;color:#59482F!important;border-color:#B7A589!important}
+#review-area #matches .match[data-review-status="duplicate"]{background:#E6DCC8!important}
+#review-area #matches .match[data-review-status="discrepancy"]{background:#ECE6EC!important}
+#review-area #report-reconcile h3{background:transparent!important;border-left:4px solid #B7A589;border-radius:0!important}
+#review-area button:not(:disabled):hover{filter:brightness(.96)}
+#home-v2 button[data-page]{color:#405744!important}
+/* Keep clinical results, graph layout, and critical-result styles unchanged. */
+</style>
 </head>
 <body>
   <main>
@@ -586,7 +647,7 @@ el('analyze').onclick=()=>{
  const status=exact?'Possible duplicate':near?'Possible discrepancy / related item':'Not matched in retrieved records';
  imported.push({group,text:line,status,match:exact||near||'',choice:exact?'exclude':'pending'});
  }
- for(const item of imported){const d=document.createElement('div');d.className='match';const p=document.createElement('p');p.textContent=(labels[item.group]||extraLabels[item.group])+': '+item.text+' — '+item.status+(item.match?' | Match: '+item.match:'');d.append(p);const sel=document.createElement('select');sel.setAttribute('aria-label','Review '+item.text);for(const [v,t] of [['pending','Needs review'],['include','Include as patient-confirmed'],['discuss','Flag for discussion'],['exclude','Exclude']]){const o=new Option(t,v);sel.add(o);}sel.value=item.choice;sel.onchange=()=>{item.choice=sel.value;invalidateShare();el('personal').value='';};d.append(sel);el('matches').append(d);}
+ for(const item of imported){const d=document.createElement('div');d.className='match';d.dataset.reviewStatus=item.status==='Possible duplicate'?'duplicate':item.status.startsWith('Possible discrepancy')?'discrepancy':'unmatched';const p=document.createElement('p');node('strong',item.status,p,'cr-review-label');p.append(document.createTextNode((labels[item.group]||extraLabels[item.group])+': '+item.text+(item.match?' | Match: '+item.match:'')));d.append(p);const sel=document.createElement('select');sel.setAttribute('aria-label','Review '+item.text);for(const [v,t] of [['pending','Needs review'],['include','Include as patient-confirmed'],['discuss','Flag for discussion'],['exclude','Exclude']]){const o=new Option(t,v);sel.add(o);}sel.value=item.choice;sel.onchange=()=>{item.choice=sel.value;invalidateShare();el('personal').value='';};d.append(sel);el('matches').append(d);}
  if(imported.length){const b=node('button','Save reviewed items to my record',el('matches'));b.type='button';b.onclick=saveImports;}
  el('import-status').textContent=imported.length?imported.length+' candidate items. Matching is approximate; check each against the source.':'No items found. Add category headings and one item per line.';
 };
@@ -639,6 +700,7 @@ const steps=[['Sign in','Choose a fictional patient in the sandbox and authorize
 const progress=node('p',null,guide,'cr-guide-progress'),bar=node('progress',null,guide);bar.max=steps.length;bar.setAttribute('aria-label','Guide progress');const heading=node('h3',null,guide),body=node('p',null,guide);const actions=node('div',null,guide,'cr-guide-actions'),prev=node('button','Back',actions),next=node('button','Next',actions);prev.type=next.type='button';let i=0;function render(){progress.textContent='Step '+(i+1)+' of '+steps.length;bar.value=i+1;heading.textContent=steps[i][0];body.textContent=steps[i][1];prev.disabled=i===0;next.textContent=i===steps.length-1?'Finish':'Next';}prev.onclick=()=>{if(i>0)i--;render();};next.onclick=()=>{if(i===steps.length-1)guide.close();else{i++;render();}};help.onclick=()=>{menu.open=false;i=0;render();guide.showModal();};guide.addEventListener('close',()=>help.focus());document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false;});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;toggle.focus();}});const sync=()=>{menu.hidden=!summary;};new MutationObserver(sync).observe(el('patient-top'),{attributes:true,attributeFilter:['hidden']});sync();})();
 </script></body>
 </html>
+
 
 
 
