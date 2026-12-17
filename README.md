@@ -27,7 +27,7 @@ The application was designed around six main concepts:
 
 - **Live application:** https://aura-bu.github.io/CareReady-V2/
 - **GitHub repository:** https://github.com/Aura-BU/CareReady-V2
-- **Video demonstration:** Pending upload
+- **Video demonstration:** https://youtu.be/SEV_b9j0c3o
 - **Deployment branch:** `main`
 - **Hosting platform:** GitHub Pages
 - **Deployment directory:** `/ (root)`
