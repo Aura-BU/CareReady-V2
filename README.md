@@ -1,9 +1,6 @@
 # CareReady
 *Your health, connected.*
 
-**Developer:** Aura Leonard  
-**Institution:** Boston University  
-**Program:** MS in Health Informatics  
 **Project:** HL7 Break the Code — Fall 2026
 
 ## 1. About CareReady
